@@ -20,7 +20,7 @@ python .\visualize_stock_data.py --ticker AMZN --period 5y
 Or visualize a local CSV:
 
 ```powershell
-python .\visualize_stock_data.py --ticker AMZN --csv ".\Stocks Data\AMZN_2006-01-01_to-2018-01-01.csv"
+python .\visualize_stock_data.py --ticker AMZN --csv ".\Stocks_Data\AMZN_2006-01-01_to_2018-01-01.csv"
 ```
 
 Charts are saved under `visualizations\before_processing` and
@@ -41,7 +41,7 @@ PyTorch installation is available.
 The existing CSV files can also be used explicitly. For example:
 
 ```powershell
-python stock_rnn.py --ticker AAPL --csv "Stocks Data\AAPL_2006-01-01_to_2018-01-01.csv"
+python stock_rnn.py --ticker AAPL --csv "Stocks_Data\AAPL_2006-01-01_to_2018-01-01.csv"
 ```
 
 Install dependencies with `pip install -r requirements.txt`. Training reports

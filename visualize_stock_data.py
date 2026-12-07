@@ -65,8 +65,8 @@ def plot_raw_data(
         price_axis.plot(data.index, data[feature], label=feature, linewidth=1)
     price_axis.set_title("Raw OHLC prices")
     price_axis.set_ylabel("Price")
-    price_axis.legend()
     price_axis.axvline(split_date, color="black", linestyle="--", label="Train/test split")
+    price_axis.legend()
 
     volume_axis.plot(data.index, data["Volume"], color="tab:purple", linewidth=1)
     volume_axis.set_title("Raw trading volume")
