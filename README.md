@@ -23,10 +23,13 @@ Or visualize a local CSV:
 python .\visualize_stock_data.py --ticker AMZN --csv ".\Stocks_Data\AMZN_2006-01-01_to_2018-01-01.csv"
 ```
 
-Charts are saved under `visualizations\before_processing` and
-`visualizations\after_processing`. The after-processing charts show MinMax
-scaling fitted only on the training split, along with an example input window
-and its next-row target. Add `--show` to open saved charts interactively.
+Charts are saved inside a folder for the selected ticker, for example
+`visualizations\AMZN`. Overview charts are in `before_processing` and
+`after_processing`. Monthly charts are under
+`monthly\before_processing\<year>` and `monthly\after_processing\<year>`, with
+one chart per month. After-processing charts show MinMax scaling fitted only
+on the training split, along with an example input window and its next-row
+target. Add `--show` to open the overview charts interactively.
 
 By default, the script downloads recent daily history from Yahoo Finance for
 AAPL. Choose another symbol or change the history period:

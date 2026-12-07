@@ -159,6 +159,69 @@ def plot_processed_data(
     return [timeseries_path, distribution_path, window_path]
 
 
+def plot_monthly_data(
+    data: pd.DataFrame,
+    scaled: np.ndarray,
+    ticker: str,
+    output_dir: Path,
+) -> int:
+    """Save raw and scaled OHLCV plots, grouped into year/month folders."""
+    scaled_data = pd.DataFrame(scaled, index=data.index, columns=FEATURES)
+    raw_dir = output_dir / "before_processing"
+    processed_dir = output_dir / "after_processing"
+    plot_count = 0
+
+    for month_start, raw_month in data.groupby(pd.Grouper(freq="MS")):
+        if raw_month.empty:
+            continue
+
+        year = month_start.strftime("%Y")
+        month_name = month_start.strftime("%Y-%m")
+        scaled_month = scaled_data.loc[raw_month.index]
+
+        raw_year_dir = raw_dir / year
+        raw_year_dir.mkdir(parents=True, exist_ok=True)
+        figure, (price_axis, volume_axis) = plt.subplots(
+            2,
+            1,
+            figsize=(12, 7),
+            sharex=True,
+            gridspec_kw={"height_ratios": [3, 1]},
+        )
+        for feature in FEATURES[:4]:
+            price_axis.plot(raw_month.index, raw_month[feature], label=feature)
+        price_axis.set_title(f"{ticker} raw OHLC prices — {month_name}")
+        price_axis.set_ylabel("Price")
+        price_axis.legend(ncol=4)
+        volume_axis.plot(
+            raw_month.index,
+            raw_month["Volume"],
+            color="tab:purple",
+        )
+        volume_axis.set_title("Raw trading volume")
+        volume_axis.set_ylabel("Volume")
+        volume_axis.set_xlabel("Date")
+        figure.tight_layout()
+        figure.savefig(raw_year_dir / f"{month_name}.png", dpi=120)
+        plt.close(figure)
+
+        processed_year_dir = processed_dir / year
+        processed_year_dir.mkdir(parents=True, exist_ok=True)
+        figure, axis = plt.subplots(figsize=(12, 6))
+        for feature in FEATURES:
+            axis.plot(scaled_month.index, scaled_month[feature], label=feature)
+        axis.set_title(f"{ticker} scaled OHLCV — {month_name}")
+        axis.set_xlabel("Date")
+        axis.set_ylabel("Scaled value")
+        axis.legend(ncol=3)
+        figure.tight_layout()
+        figure.savefig(processed_year_dir / f"{month_name}.png", dpi=120)
+        plt.close(figure)
+        plot_count += 1
+
+    return plot_count
+
+
 def main() -> None:
     args = parse_args()
     if args.csv is not None and not args.csv.is_file():
@@ -177,18 +240,41 @@ def main() -> None:
     scaler.fit(data[FEATURES].to_numpy(dtype=np.float64)[:split_at])
     scaled = scaler.transform(data[FEATURES].to_numpy(dtype=np.float64))
 
-    raw_files = plot_raw_data(data, split_at, args.output_dir / "before_processing")
+    ticker_folder = "".join(
+        character
+        for character in args.ticker
+        if character.isalnum() or character in "-_."
+    ).strip("._-")
+    if not ticker_folder:
+        raise SystemExit("Ticker must contain at least one letter or number.")
+    ticker_output_dir = args.output_dir / ticker_folder.upper()
+
+    raw_files = plot_raw_data(
+        data,
+        split_at,
+        ticker_output_dir / "before_processing",
+    )
     processed_files = plot_processed_data(
         scaled,
         data.index,
         split_at,
         args.lookback,
-        args.output_dir / "after_processing",
+        ticker_output_dir / "after_processing",
+    )
+    monthly_count = plot_monthly_data(
+        data,
+        scaled,
+        ticker_folder.upper(),
+        ticker_output_dir / "monthly",
     )
 
-    print("Saved plots:")
+    print(f"Saved overview plots under: {ticker_output_dir}")
     for path in raw_files + processed_files:
         print(f"  {path}")
+    print(
+        f"Saved {monthly_count} raw and {monthly_count} scaled monthly plots "
+        f"under: {ticker_output_dir / 'monthly'}"
+    )
 
     if args.show:
         for path in raw_files + processed_files:
