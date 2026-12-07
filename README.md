@@ -38,6 +38,14 @@ AAPL. Choose another symbol or change the history period:
 python stock_rnn.py --ticker MSFT --period 5y
 ```
 
+Choose one model or train both (the default):
+
+```powershell
+python .\stock_rnn.py --ticker AMZN --model gru
+python .\stock_rnn.py --ticker AMZN --model lstm
+python .\stock_rnn.py --ticker AMZN --model both
+```
+
 Training uses the CPU by default. Pass `--device cuda` if a working CUDA-enabled
 PyTorch installation is available.
 

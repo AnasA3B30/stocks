@@ -42,6 +42,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--hidden-size", type=positive_int, default=64)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument(
+        "--model",
+        choices=("lstm", "gru", "both"),
+        default="both",
+        help="Model to train (default: both)",
+    )
+    parser.add_argument(
         "--device",
         choices=("cpu", "cuda"),
         default="cpu",
@@ -68,7 +74,16 @@ def main() -> None:
     )
 
     forecasts: dict[str, np.ndarray] = {}
-    for label, model_type in (("LSTM", LSTMModel), ("GRU", GRUModel)):
+    available_models = {
+        "lstm": ("LSTM", LSTMModel),
+        "gru": ("GRU", GRUModel),
+    }
+    selected_models = (
+        available_models.values()
+        if args.model == "both"
+        else (available_models[args.model],)
+    )
+    for label, model_type in selected_models:
         metrics, forecast = run_model(
             model_type=model_type,
             data=data,
